@@ -11,7 +11,7 @@ from transformers import LlamaForCausalLM, LlamaTokenizer
 from .io import N_TEST, SUBJECTS, load_encoder, samples, test_shards
 
 
-@torch.inference_mode()
+@torch.no_grad()
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--data", required=True)
@@ -27,18 +27,23 @@ def main():
     torch.manual_seed(42)
     device = torch.device("cuda")
     net, _ = load_encoder(args.checkpoint, args.data, "caption", device)
-    projector = torch.nn.Linear(1024, 4096)
-    projector.load_state_dict(load_file(args.projector), strict=True)
-    projector.to(device).eval()
     features = []
     for _, voxels in islice(samples(test_shards(args.data, args.subject)), args.limit):
         x = torch.as_tensor(voxels).mean(0, keepdim=True).float().to(device)
         with torch.autocast("cuda", dtype=torch.float16):
             z, _ = net(x, subj_id=args.subject)
-        features.append(projector(z.float()).half().cpu())
+        features.append(z)
     if len(features) != args.limit:
         raise ValueError(f"Expected {args.limit} test samples, found {len(features)}")
-    del net, projector
+    brain_tokens = torch.cat(features)
+    del net, features
+    torch.cuda.empty_cache()
+    projector = torch.nn.Linear(1024, 4096)
+    projector.load_state_dict(load_file(args.projector), strict=True)
+    projector.to(device).eval()
+    # Preserve the original full-set GEMM; a per-image projection can change greedy tokens.
+    features = projector(brain_tokens.float())
+    del projector, brain_tokens
     torch.cuda.empty_cache()
     tok = LlamaTokenizer.from_pretrained(args.shikra, padding_side="left", local_files_only=True)
     lm = LlamaForCausalLM.from_pretrained(args.shikra, torch_dtype=torch.float16,
@@ -58,8 +63,8 @@ def main():
     captions = {}
     for i, z in enumerate(features):
         embeds = base.clone()
-        embeds[:, pos:pos+256] = z.to(device)
-        with torch.autocast("cuda", dtype=torch.float16):
+        embeds[0, pos:pos+256] = z.to(embeds.dtype)
+        with torch.inference_mode(), torch.autocast("cuda", dtype=torch.float16):
             tokens = lm.generate(inputs_embeds=embeds.float(), do_sample=False,
                                  use_cache=True, pad_token_id=2, bos_token_id=1,
                                  eos_token_id=2, max_new_tokens=512)
