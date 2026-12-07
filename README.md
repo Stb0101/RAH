@@ -5,9 +5,15 @@ fMRI-to-Vision-Language Decoding**, accepted to AAAI-27. Given averaged NSD
 fMRI, RAH either retrieves the corresponding stimulus in CLIP ViT-L/14 space
 or generates a description with Shikra. The two tasks use different RAH weights.
 
-**Release status:** code and 982 generated S1 captions are included. The public
-model download is not yet available. Scoring the included captions does not
-require model weights. Regenerating captions or running retrieval does.
+The three RAH inference weights are hosted on [Hugging Face](https://huggingface.co/Stb0101/RAH).
+Scoring the 982 included S1 captions does not require any model downloads.
+To generate predictions, download the weights to this repository and check
+their hashes before running the commands below:
+
+```bash
+hf download Stb0101/RAH caption.safetensors projector.safetensors retrieval.safetensors SHA256SUMS --local-dir weights
+(cd weights && sha256sum -c SHA256SUMS)
+```
 
 ## Check the reported S1 CIDEr without a GPU
 
