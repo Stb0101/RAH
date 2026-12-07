@@ -1,0 +1,11 @@
+# Install the CUDA builds of torch==2.1.0 and torchvision==0.16.0 first.
+torch==2.1.0
+torchvision==0.16.0
+numpy==1.26.4
+einops==0.8.2
+transformers==4.37.2
+webdataset==0.2.111
+nibabel==5.4.2
+sentencepiece==0.2.1
+safetensors>=0.4.1,<1
+pycocoevalcap==1.2
