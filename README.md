@@ -63,6 +63,12 @@ done
 
 Each output contains image-to-brain (forward) and brain-to-image (backward) accuracy for the full test set and for sampled 300-way pools. Pass `--pools outputs/retrieval-s1.json` on another S1 run to reuse exactly the same candidates.
 
+## Contributors
+
+Zhenxiong Shi, Haoyu Wang, [Yizhen Li (@ACzhen678)](https://github.com/ACzhen678), Zhiyong Han, Zhaolu Guo, Zixin Hu, Xinyu Xiao, and Xi Chen.
+
+Zhenxiong Shi and Haoyu Wang contributed equally as joint first authors.
+
 ## Citation
 
 ```bibtex
