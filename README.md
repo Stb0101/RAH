@@ -65,7 +65,7 @@ Each output contains image-to-brain (forward) and brain-to-image (backward) accu
 
 ## Contributors
 
-Zhenxiong Shi, Haoyu Wang, [Yizhen Li (@ACzhen678)](https://github.com/ACzhen678), Zhiyong Han, Zhaolu Guo, Zixin Hu, Xinyu Xiao, and Xi Chen.
+Zhenxiong Shi, [Haoyu Wang (@yumao22)](https://github.com/yumao22), [Yizhen Li (@ACzhen678)](https://github.com/ACzhen678), Zhiyong Han, Zhaolu Guo, Zixin Hu, Xinyu Xiao, and Xi Chen.
 
 Zhenxiong Shi and Haoyu Wang contributed equally as joint first authors.
 
